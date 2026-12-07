@@ -13,5 +13,5 @@ Dari obrolan dan pengamatan bareng pengurus logistik UKM LIC LEPPIM 2026, kendal
 
 ## 4. Rencana Data, Sorting, dan Searching
 * **Struktur Data:** *Array of struct* `struct Peminjaman` berisi `namaPeminjam`, `namaBarang`, `kategori`, `nilaiAset`, `lamaPinjam`, `batasHari`, `telat`, dan `statusRisiko`.
-* **Sorting (*Selection Sort*):** Mengurutkan daftar pinjaman berdasarkan jumlah hari telat paling banyak; kalau hari telatnya sama, diurutkan dari harga barang paling mahal supaya pengurus tahu mana yang harus ditagih duluan.
+* **Sorting (*Selection Sort*):** Mengurutkan daftar pinjaman berdasarkan jumlah hari telat paling banyak. Jika hari telatnya sama, diurutkan dari harga barang paling mahal supaya pengurus tahu mana yang harus ditagih duluan.
 * **Searching (*Linear Search*):** Mencari catatan pinjaman berdasarkan nama peminjam atau nama barang tanpa harus mengurutkan data terlebih dahulu.
