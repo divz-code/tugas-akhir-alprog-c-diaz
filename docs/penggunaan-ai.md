@@ -1,31 +1,29 @@
 # Pernyataan Penggunaan AI dan Sumber Belajar
 
 ## 1. Pernyataan Resmi
-Saya **menggunakan AI** (Gemini dan Claude) secara terbatas sebagai asisten belajar dan peninjau kode (*code reviewer*) dalam tugas ini. Bantuan yang saya peroleh adalah diskusi penyusunan kriteria klasifikasi risiko, penjelasan konsep pembersihan *input buffer* pada bahasa C, serta audit konsistensi antara kode sumber, diagram alir, dan dokumentasi Markdown. Bagian yang terpengaruh adalah penambahan validasi input pada `src/main.c` dan penyelarasan format dokumentasi di folder `docs/`. 
-
-Kontribusi saya adalah merumuskan studi kasus dari wawancara pengurus UKM, menggambar 4 diagram alir (*flowchart*), menulis logika utama program (`struct`, fungsi, *Selection Sort*, dan *Linear Search*), serta melakukan seluruh pengujian fungsional; dan cara saya memeriksa hasilnya adalah dengan mengompilasi ulang program menggunakan GCC, menguji setiap skenario kasus uji di terminal secara mandiri, serta memverifikasi kesesuaian setiap baris kode dengan *flowchart*.
+Saya **menggunakan AI** (Gemini dan Claude) secara terbatas sebagai asisten belajar dan peninjau kode (*code reviewer*) dalam tugas ini. Bantuan yang saya peroleh adalah penjelasan penggunaan fungsi `<string.h>` (`strcpy` dan `strcmp`) pada pertukaran elemen `struct`, penjelasan teknik pembersihan *input buffer* `getchar()` untuk mencegah *infinite loop* pada `scanf`, serta bimbingan penyusunan kerangka dan audit konsistensi dokumentasi Markdown; bagian yang terpengaruh adalah blok validasi input pada `src/main.c` dan kerapian struktur berkas di folder `docs/`; kontribusi saya adalah merumuskan masalah dari wawancara pengurus UKM, menetapkan aturan *blacklist* dan ambang batas risiko Rp5.000.000, menggambar 4 diagram alir (*flowchart*), menulis logika 9 fungsi utama program, serta melakukan seluruh pengujian; dan cara saya memeriksa hasilnya adalah dengan mengompilasi ulang kode menggunakan flag `-Wall -Wextra` di GCC, menguji seluruh skenario input normal maupun salah di terminal secara mandiri, serta memverifikasi kesesuaian kode dengan diagram alir.
 
 ---
 
 ## 2. Ringkasan Interaksi AI Paling Berpengaruh
 
-### Interaksi 1: Diskusi Rancangan Aturan Risiko dan Struktur Data
-* **Pertanyaan / Perintah (Prompt):** *"Bantu diskusikan kriteria status risiko (AMAN, WASPADA, KRITIS) dan aturan blacklist yang masuk akal untuk sistem peminjaman inventaris UKM dalam bahasa C menggunakan array of struct."*
-* **Ringkasan Keluaran AI:** AI menyarankan penggunaan batas keterlambatan hari dan ambang nilai aset Rp5.000.000 untuk membedakan status `WASPADA` dan `KRITIS`, serta pembatasan maksimal 2 barang aktif per peminjam.
-* **Bagian yang Diterima / Diubah / Ditolak:** Saya menerima konsep ambang batas hari dan nilai aset tersebut, mengubah nama atribut `struct` dan format data simulasi menjadi nama anonim (`Kim`, `Seo`, `Nam`, `Mo`, `Jong`), serta menolak saran penambahan fitur penyimpanan file eksternal (`FILE *`) dan fitur pengembalian barang agar program tetap sesuai batasan proyek.
-* **Cara Memeriksa Hasilnya:** Saya menuangkan rancangan tersebut ke dalam 4 diagram alir (`1.jpg` hingga `4.jpg`) terlebih dahulu, lalu mengimplementasikannya sendiri ke dalam fungsi `tentukanStatusRisiko()` dan `cekKelayakanPeminjam()` dan mengujinya menggunakan 5 data contoh.
+### Interaksi 1: Penerapan `strcpy` dan `strcmp` pada Array of Struct dan Sorting
+* **Pertanyaan / Perintah (Prompt):** *"Bagaimana cara menyalin string ke atribut struct dan membandingkan string saat melakukan pencarian atau pertukaran (swap) data struct di bahasa C?"*
+* **Ringkasan Keluaran AI:** AI menjelaskan bahwa tipe `char[]` di C tidak bisa disalin atau dibandingkan langsung memakai operator `=` atau `==`, melainkan harus menggunakan `strcpy()` dan `strcmp()` dari pustaka `<string.h>`, sedangkan pertukaran elemen dalam *Selection Sort* dapat langsung memakai variabel sementara bertipe `struct`.
+* **Bagian yang Diterima / Diubah / Ditolak:** Saya menerima penggunaan `strcpy()` untuk pengisian status risiko dan `strcmp()` untuk pengecekan nama peminjam/barang, lalu menerapkannya sendiri pada aturan *blacklist* dan ambang batas Rp5.000.000 yang sudah saya rancang.
+* **Cara Memeriksa Hasilnya:** Saya mengompilasi program dengan GCC dan menguji fitur tambah data, validasi *blacklist* pada data `Kim`, serta pengurutan prioritas penagihan di terminal.
 
-### Interaksi 2: Penanganan *Infinite Loop* dan Pembersihan *Input Buffer* di C
-* **Pertanyaan / Perintah (Prompt):** *"Mengapa saat input angka pada scanf di bahasa C tidak sengaja diisi huruf, terminal mengalami infinite loop, dan bagaimana cara mengatasinya dengan pustaka standar stdio.h?"*
-* **Ringkasan Keluaran AI:** AI menjelaskan bahwa `scanf` mengembalikan nilai `0` jika tipe data tidak cocok dan membiarkan karakter salah tetap berada di *standard input stream*, sehingga perlu dicek dengan `scanf(...) != 1` dan dikosongkan menggunakan perulangan `while (getchar() != '\n');`.
-* **Bagian yang Diterima / Diubah / Ditolak:** Saya menerima teknik pengecekan nilai kembalian `scanf` dan pembersihan *buffer* `getchar()`, lalu menyesuaikannya pada input menu utama serta tiga input numerik di fungsi `tambahPeminjaman()`, sekaligus menambahkan batas lebar bacaan `%49s` dan `%29s` pada input string.
-* **Cara Memeriksa Hasilnya:** Saya mengompilasi ulang `src/main.c` dengan GCC dan memasukkan karakter huruf maupun angka negatif pada menu utama serta formulir tambah data untuk memastikan program tidak *hang* dan meminta input ulang dengan benar.
+### Interaksi 2: Mengatasi *Infinite Loop* `scanf` dan Pembatasan Panjang String
+* **Pertanyaan / Perintah (Prompt):** *"Mengapa saat input angka pada scanf di bahasa C diisi huruf, program mengalami infinite loop di terminal, dan bagaimana cara mengamankannya?"*
+* **Ringkasan Keluaran AI:** AI menjelaskan bahwa `scanf` mengembalikan nilai `0` saat gagal membaca angka dan membiarkan karakter salah tertinggal di *input buffer*, sehingga perlu diperiksa dengan `scanf(...) != 1` lalu dibersihkan memakai `while (getchar() != '\n');`, serta disarankan memberi batas panjang `%49s`/`%29s` pada string.
+* **Bagian yang Diterima / Diubah / Ditolak:** Saya menerima teknik pengecekan `scanf(...) != 1` dan pembersihan *buffer* tersebut, lalu menerapkannya pada menu utama dan tiga input numerik di fungsi `tambahPeminjaman()`.
+* **Cara Memeriksa Hasilnya:** Saya menjalankan ulang program dan memasukkan huruf `abc` serta angka negatif pada menu maupun formulir tambah data untuk memastikan program tidak terjebak *loop* dan meminta input ulang dengan benar.
 
-### Interaksi 3: Audit Konsistensi Kode, Flowchart, dan Dokumentasi
-* **Pertanyaan / Perintah (Prompt):** *"Periksa kesesuaian antara kode src/main.c, gambar flowchart, dan seluruh file dokumentasi Markdown agar tidak ada perbedaan nama fungsi atau angka ambang batas."*
-* **Ringkasan Keluaran AI:** AI menemukan beberapa ketidaksinkronan penulisan di dokumentasi, seperti penyebutan 8 fungsi (seharusnya 9 fungsi), ambang batas tertulis Rp2.000.000 di laporan (di kode Rp5.000.000), serta penamaan label `Total Nilai Risiko Kritis` yang belum selaras dengan kondisi barang telat.
-* **Bagian yang Diterima / Diubah / Ditolak:** Saya menerima hasil temuan tersebut dan memperbaiki seluruh rincian di file `README.md`, `docs/rancangan.md`, `docs/laporan.md`, `docs/pengujian.md`, dan `docs/catatan-proses.md` agar konsisten dengan `src/main.c` dan gambar *flowchart* yang sudah dibuat.
-* **Cara Memeriksa Hasilnya:** Saya memeriksa ulang satu per satu nama prototipe fungsi di `src/main.c` terhadap tabel di `README.md` dan `docs/rancangan.md`, serta mencocokkan pesan keluaran terminal pada `docs/pengujian.md` dengan hasil eksekusi program.
+### Interaksi 3: Bimbingan Kerangka dan Audit Konsistensi Dokumentasi
+* **Pertanyaan / Perintah (Prompt):** *"Bantu periksa apakah seluruh file dokumentasi di folder docs/ dan README.md sudah sesuai dengan ketentuan tugas dan isi kode src/main.c."*
+* **Ringkasan Keluaran AI:** AI memberikan kerangka dokumentasi per berkas serta menunjukkan beberapa ketidaksinkronan antara dokumen dan kode, seperti penyebutan jumlah fungsi (8 fungsi vs 9 fungsi aktual), selisih penulisan ambang batas, dan penyesuaian label evaluasi aset.
+* **Bagian yang Diterima / Diubah / Ditolak:** Saya menerima perbaikan teknis pada dokumen dan memperbarui seluruh berkas (`README.md`, `rancangan.md`, `laporan.md`, `pengujian.md`, dan `catatan-proses.md`) secara bertahap agar selaras dengan kode final.
+* **Cara Memeriksa Hasilnya:** Saya memeriksa ulang setiap nama fungsi dan pesan keluaran terminal pada tabel pengujian dengan hasil eksekusi program sebenarnya.
 
 ---
 
