@@ -14,7 +14,7 @@ struct Peminjaman {
     char statusRisiko[20];
 };
 
-// Prototipe Fungsi (sesuai gaya penulisan di kelas)
+// Prototipe Fungsi
 int hitungHariTelat(int lamaPinjam, int batasHari);
 void tentukanStatusRisiko(struct Peminjaman daftarPinjam[], int indeks);
 void inisialisasiDataContoh(struct Peminjaman daftarPinjam[], int *jumlahData);
@@ -28,7 +28,7 @@ void cariDataPeminjaman(struct Peminjaman daftarPinjam[], int jumlahData);
 int main(void) {
     struct Peminjaman daftarPinjam[MAX_DATA];
     int jumlahData = 0;
-    int pilihan;
+    int pilihan = 0;
 
     inisialisasiDataContoh(daftarPinjam, &jumlahData);
 
@@ -41,7 +41,14 @@ int main(void) {
         printf("5. Cari Data\n");
         printf("0. Keluar\n");
         printf("Pilih menu: ");
-        scanf("%d", &pilihan);
+
+        if (scanf("%d", &pilihan) != 1) {
+            while (getchar() != '\n');
+            printf("\nInput harus berupa angka!\n");
+            pilihan = -1;
+            continue;
+        }
+        while (getchar() != '\n');
 
         switch (pilihan) {
             case 1:
@@ -146,7 +153,7 @@ int cekKelayakanPeminjam(struct Peminjaman daftarPinjam[], int jumlahData, char 
     for (int i = 0; i < jumlahData; i++) {
         if (strcmp(daftarPinjam[i].namaPeminjam, namaPeminjam) == 0) {
             pinjamAktif++;
-            if (daftarPinjam[i].lamaPinjam > daftarPinjam[i].batasHari) {
+            if (daftarPinjam[i].telat > 0) {
                 punyaTanggunganTelat = 1;
             }
         }
@@ -169,7 +176,8 @@ void tambahPeminjaman(struct Peminjaman daftarPinjam[], int *jumlahData) {
     char namaPeminjam[50];
     printf("\n--- Tambah Peminjaman Baru ---\n");
     printf("Nama Peminjam (tanpa spasi): ");
-    scanf("%s", namaPeminjam);
+    scanf("%49s", namaPeminjam);
+    while (getchar() != '\n');
 
     if (cekKelayakanPeminjam(daftarPinjam, *jumlahData, namaPeminjam) == 1) {
         printf("\nDITOLAK (Blacklist): Masih ada tunggakan / batas kuota tercapai!\n");
@@ -182,24 +190,41 @@ void tambahPeminjaman(struct Peminjaman daftarPinjam[], int *jumlahData) {
     int valid = 0;
     while (valid == 0) {
         printf("Nama Barang (gunakan _ untuk spasi): ");
-        scanf("%s", daftarPinjam[indeksBaru].namaBarang);
+        scanf("%49s", daftarPinjam[indeksBaru].namaBarang);
+        while (getchar() != '\n');
 
         printf("Kategori Barang                    : ");
-        scanf("%s", daftarPinjam[indeksBaru].kategori);
+        scanf("%29s", daftarPinjam[indeksBaru].kategori);
+        while (getchar() != '\n');
 
         printf("Nilai Aset (Rp)                    : ");
-        scanf("%lf", &daftarPinjam[indeksBaru].nilaiAset);
+        if (scanf("%lf", &daftarPinjam[indeksBaru].nilaiAset) != 1) {
+            while (getchar() != '\n');
+            printf("\nInput nilai aset harus berupa angka, ulangi!\n\n");
+            continue;
+        }
+        while (getchar() != '\n');
 
         printf("Lama Pinjam (hari)                 : ");
-        scanf("%d", &daftarPinjam[indeksBaru].lamaPinjam);
+        if (scanf("%d", &daftarPinjam[indeksBaru].lamaPinjam) != 1) {
+            while (getchar() != '\n');
+            printf("\nInput lama pinjam harus berupa angka, ulangi!\n\n");
+            continue;
+        }
+        while (getchar() != '\n');
 
         printf("Batas Hari Pinjam                  : ");
-        scanf("%d", &daftarPinjam[indeksBaru].batasHari);
+        if (scanf("%d", &daftarPinjam[indeksBaru].batasHari) != 1) {
+            while (getchar() != '\n');
+            printf("\nInput batas hari harus berupa angka, ulangi!\n\n");
+            continue;
+        }
+        while (getchar() != '\n');
 
         if (daftarPinjam[indeksBaru].nilaiAset <= 0 ||
             daftarPinjam[indeksBaru].lamaPinjam < 0 ||
             daftarPinjam[indeksBaru].batasHari <= 0) {
-            printf("\nInput angka tidak valid, ulangi!\n\n");
+            printf("\nInput angka di luar rentang valid, ulangi!\n\n");
         } else {
             valid = 1;
         }
@@ -240,22 +265,22 @@ void laporanEvaluasiAset(struct Peminjaman daftarPinjam[], int jumlahData) {
     }
 
     double totalNilaiAset = 0;
-    double totalNilaiKritis = 0;
+    double totalNilaiTelat = 0;
     int jumlahTelat = 0;
     int i = 0;
 
     while (i < jumlahData) {
         totalNilaiAset = totalNilaiAset + daftarPinjam[i].nilaiAset;
-        if (daftarPinjam[i].lamaPinjam > daftarPinjam[i].batasHari) {
+        if (daftarPinjam[i].telat > 0) {
             jumlahTelat++;
-            totalNilaiKritis = totalNilaiKritis + daftarPinjam[i].nilaiAset;
+            totalNilaiTelat = totalNilaiTelat + daftarPinjam[i].nilaiAset;
         }
         i++;
     }
 
     printf("\n=== REKAP EVALUASI ASET ===\n");
     printf("Total Nilai Aset di Luar : Rp %.0f\n", totalNilaiAset);
-    printf("Total Nilai Risiko Kritis: Rp %.0f\n", totalNilaiKritis);
+    printf("Total Nilai Aset Telat   : Rp %.0f\n", totalNilaiTelat);
     printf("Jumlah Barang Telat      : %d barang\n", jumlahTelat);
 }
 
@@ -301,7 +326,8 @@ void cariDataPeminjaman(struct Peminjaman daftarPinjam[], int jumlahData) {
 
     char kataKunci[50];
     printf("\nMasukkan Nama Peminjam atau Nama Barang (persis): ");
-    scanf("%s", kataKunci);
+    scanf("%49s", kataKunci);
+    while (getchar() != '\n');
 
     int ditemukan = 0;
     printf("\n--- Hasil Pencarian ---\n");

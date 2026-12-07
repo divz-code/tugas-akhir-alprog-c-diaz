@@ -1,27 +1,42 @@
-# Laporan Akhir: Sistem Manajemen Risiko Peminjaman Inventaris UKM
+# Laporan Akhir Proyek: Sistem Manajemen Risiko Peminjaman Inventaris UKM
 
-## 1. Analisis Masalah dan Bukti Empathize
-Di lingkungan Unit Kegiatan Mahasiswa (UKM), perputaran peminjaman barang operasional seperti kamera, lensa, proyektor, dan perangkat audio cukup tinggi, terutama menjelang kegiatan kampus. Selama ini pencatatan masih dilakukan secara manual di buku log, sehingga pengurus logistik kesulitan memantau batas waktu pengembalian, menyaring peminjam yang masih menunggak, serta menentukan barang mana yang harus ditagih lebih dulu.
+* **Nama:** Diaz Dwi Pamungkas
+* **Program Studi:** Mekatronika dan Kecerdasan Buatan
+* **Kelas:** 1A
 
-Berdasarkan pengamatan dan obrolan bersama pengurus logistik UKM (**tahap empathize**), sering terjadi keterlambatan pengembalian alat bernilai mahal yang baru disadari ketika alat tersebut mendadak akan dipakai kegiatan berikutnya. Oleh karena itu, dibuat program berbasis terminal untuk mengklasifikasikan tingkat risiko peminjaman secara otomatis, memblokir peminjam bermasalah (*blacklist*), serta mengurutkan prioritas penagihan.
+---
 
-## 2. Solusi dan Batasan Program
-* **Solusi:** Program berbasis terminal dalam bahasa C yang mampu mencatat peminjaman baru dengan validasi *blacklist* (maksimal 2 barang aktif dan 0 barang telat), menghitung status risiko otomatis (`AMAN`, `WASPADA`, `KRITIS`), menampilkan daftar peminjaman aktif, menyusun laporan evaluasi total nilai aset berisiko, mengurutkan prioritas penagihan, dan mencari data transaksi.
-* **Batasan:** Data disimpan sementara di memori array (kapasitas maksimal 20 data) selama program berjalan tanpa penyimpanan database/file permanen, menggunakan antarmuka teks di terminal (tanpa GUI), serta belum mencakup pencatatan pengembalian barang maupun perhitungan denda keterlambatan.
+## 1. Analisis Masalah dan Bukti Tahap Empathize
+* **Konteks dan Pengguna:** Unit Kegiatan Mahasiswa (UKM) di lingkungan kampus mengelola berbagai peralatan operasional seperti kamera DSLR, proyektor, mikrofon nirkabel, speaker aktif, dan tripod. Pengguna utama sistem ini adalah pengurus divisi logistik/inventaris UKM.
+* **Masalah dan Cara Penanganan Saat Ini:** Pencatatan transaksi peminjaman masih dilakukan secara manual menggunakan buku log tulis dan teknologi terbatas yang kurang terintegrasi. Pengurus logistik kesulitan memantau barang bernilai tinggi yang sudah melewati batas pengembalian dan tidak memiliki mekanisme penyaringan cepat untuk menahan peminjam yang masih menunggak agar tidak meminjam barang lain.
+* **Bukti Tahap Empathize:** Berdasarkan observasi langsung dan wawancara singkat dengan salah satu pengurus divisi logistik UKM kampus, diperoleh temuan bahwa peminjaman alat sering menumpuk saat agenda kegiatan padat. Pengurus kesulitan memilah barang mana yang harus ditagih lebih dulu karena semua catatan tercampur hanya berdasarkan waktu pinjam.
 
-## 3. Rancangan Data dan Pembagian Fungsi
-Program menggunakan *array of struct* `struct Peminjaman daftarPinjam[20]` yang menyimpan 8 atribut: `namaPeminjam`, `namaBarang`, `kategori`, `nilaiAset`, `lamaPinjam`, `batasHari`, `telat`, dan `statusRisiko`.
+## 2. Solusi, Kriteria Risiko, dan Batasan Program
+Program berbasis terminal dalam bahasa C ini membantu pengurus logistik mengelola transaksi peminjaman aktif dengan aturan evaluasi berikut:
+* **Klasifikasi Status Risiko:**
+  * `KRITIS`: Keterlambatan lebih dari 3 hari (`telat > 3`), atau terlambat minimal 1 hari (`telat > 0`) dengan nilai aset barang minimal **Rp5.000.000** (`nilaiAset >= 5000000`).
+  * `WASPADA`: Keterlambatan 1 sampai 3 hari (`1 <= telat <= 3`) dengan nilai aset di bawah **Rp5.000.000**.
+  * `AMAN`: Belum melewati batas waktu peminjaman (`telat == 0`).
+* **Aturan Blacklist Otomatis:** Pengajuan peminjaman baru ditolak apabila nama peminjam tercatat memiliki minimal 1 barang yang sedang telat (`telat > 0`) atau sudah memegang 2 barang aktif secara bersamaan.
+* **Batasan Program:** Penyimpanan bersifat sementara di memori array selama program berjalan (belum menggunakan berkas eksternal/database), kapasitas dibatasi maksimal 20 transaksi aktif, input teks menggunakan format tanpa spasi (tanda `_`), serta belum mencakup fitur pengembalian barang maupun perhitungan denda uang.
 
-Untuk menjaga kode tetap terstruktur, logika program dibagi menjadi 8 fungsi buatan sendiri di luar `main()`:
-1. `inisialisasiDataContoh()`: Mengisi 5 data simulasi awal (`Kim`, `Nam`, `Sam`, `Seo`, `Mo`) agar fitur program dapat langsung diuji.
-2. `hitungStatusRisiko()`: Menghitung selisih hari telat (`lamaPinjam - batasHari`) dan menentukan status risiko (`AMAN` jika tidak telat; `WASPADA` jika telat 1–3 hari atau nilai aset tinggi; `KRITIS` jika telat lebih dari 3 hari atau telat dengan nilai aset minimal Rp2.000.000).
-3. `cekStatusBlacklist()`: Memeriksa apakah peminjam sudah memegang 2 barang aktif atau memiliki minimal 1 barang yang terlambat dikembalikan.
-4. `tambahPeminjaman()`: Memvalidasi kapasitas array, memeriksa status *blacklist*, membaca input dengan pembersihan *buffer*, lalu langsung menghitung status risikonya.
-5. `tampilkanSemuaData()`: Menampilkan seluruh daftar peminjaman aktif beserta status risikonya dalam bentuk tabel terformat di terminal.
-6. `tampilkanLaporanEvaluasi()`: Menghitung total nilai rupiah seluruh aset yang sedang dipinjam, total nilai aset berstatus `KRITIS`, dan jumlah barang yang telat.
-7. `urutkanPrioritas()`: Mengurutkan elemen *array of struct* berdasarkan urgensi penagihan.
-8. `cariData()`: Menelusuri data untuk mencari kecocokan nama peminjam atau nama barang.
+## 3. Rancangan Data dan Pembagian 9 Fungsi
+Data transaksi disimpan menggunakan array of struct `struct Peminjaman daftarPinjam[20]` dengan 8 atribut (`namaPeminjam`, `namaBarang`, `kategori`, `nilaiAset`, `lamaPinjam`, `batasHari`, `telat`, `statusRisiko`). Saat program dijalankan, 5 data simulasi anonim (`Kim`, `Seo`, `Nam`, `Mo`, `Jong`) otomatis dimuat.
 
-## 4. Pemilihan Algoritma Sorting dan Searching
-* **Sorting: Selection Sort (`urutkanPrioritas`):** Dipilih karena jumlah maksimal data peminjaman aktif relatif kecil (20 elemen), sehingga proses pertukaran elemen sederhana dan ringan dijalankan tanpa memori tambahan. Pengurutan dilakukan secara menurun (*descending*) dengan kriteria utama **jumlah hari telat terbanyak**, dan jika sama dibandingkan berdasarkan **nilai aset tertinggi**.
-* **Searching: Linear Search (`cariData`):** Dipilih karena urutan data di dalam array bisa berubah-ubah (misalnya setelah diurutkan berdasarkan prioritas risiko, bukan abjad nama). Dengan *Linear Search*, program memeriksa elemen satu per satu dari awal hingga akhir sehingga pencarian berdasarkan nama peminjam maupun nama barang tetap akurat dalam kondisi urutan data apa pun.
+Program dibagi menjadi **9 fungsi** di luar `main`:
+1. `hitungHariTelat()`: Menghitung selisih hari keterlambatan.
+2. `tentukanStatusRisiko()`: Menetapkan nilai `telat` dan label status risiko transaksi.
+3. `inisialisasiDataContoh()`: Mengisi 5 data simulasi awal ke dalam array.
+4. `cekKelayakanPeminjam()`: Mengevaluasi syarat kuota dan tunggakan sebelum transaksi baru diterima.
+5. `tambahPeminjaman()`: Memvalidasi kapasitas, kelayakan peminjam, tipe data, dan rentang nilai input baru.
+6. `tampilkanSemuaData()`: Menampilkan seluruh daftar transaksi dalam format baris teks terstruktur dengan pemisah tanda pipa (`|`).
+7. `laporanEvaluasiAset()`: Merekap total nilai seluruh aset di luar, **Total Nilai Aset Telat**, serta jumlah barang yang telat.
+8. `urutkanPrioritasPenagihan()`: Mengurutkan daftar transaksi berdasarkan tingkat urgensi penagihan.
+9. `cariDataPeminjaman()`: Mencari transaksi tertentu berdasarkan nama peminjam atau nama barang.
+
+## 4. Alasan Pemilihan Algoritma Sorting dan Searching
+* **Selection Sort (`urutkanPrioritasPenagihan`):** Dipilih karena ukuran data maksimal hanya 20 elemen (`MAX_DATA = 20`), sehingga kompleksitas waktu $O(n^2)$ tetap sangat cepat dieksekusi di terminal dan meminimalkan jumlah operasi pertukaran (*swap*) struktur data `struct Peminjaman`. Pengurutan dilakukan secara menurun (*descending*) dengan dua kriteria: hari telat terbanyak sebagai prioritas utama, diikuti nilai aset tertinggi jika jumlah hari telatnya sama.
+* **Linear Search (`cariDataPeminjaman`):** Dipilih karena pengguna dapat mencari data berdasarkan dua atribut yang berbeda (`namaPeminjam` atau `namaBarang`) tanpa harus mengurutkan ulang data terlebih dahulu berdasarkan salah satu kunci pencarian.
+
+## 5. Keterbatasan dan Rencana Pengembangan
+Keterbatasan utama program ini adalah data akan terhapus setelah program ditutup karena belum menggunakan penyimpanan berkas permanen (`FILE *`), serta pencocokan pencarian masih bersifat persis (*case-sensitive*). Pada pengembangan berikutnya, program dapat ditingkatkan dengan fitur simpan/muat berkas teks (`.txt`/`.csv`) dan pencatatan status pengembalian barang.
