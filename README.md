@@ -53,7 +53,7 @@ Seluruh implementasi kode berada pada berkas [`src/main.c`](src/main.c) dengan t
 * [Pernyataan Penggunaan AI dan Sumber Belajar](docs/penggunaan-ai.md)
 
 ## 5. Video Presentasi
-* **Tautan Video Demo (Maks. 3 Menit):** `[https://www.instagram.com/reel/DgsQ9DaBGy4/?dmpr=ajdoaDR4c21tdWJv]`
+* * Tautan Video Demo (Maks. 3 Menit): [Tonton Video Presentasi](https://www.instagram.com/reel/DgsQ9DaBGy4/?dmpr=ajdoaDR4c21tdWJv)
 
 ## 6. Keterbatasan dan Pustaka yang Digunakan
 * **Keterbatasan:** Data transaksi akan hilang saat program ditutup karena belum menggunakan penyimpanan berkas eksternal (`FILE *`), serta kapasitas dibatasi maksimal 20 data aktif.
