@@ -7,12 +7,12 @@
 ---
 
 ## 1. Analisis Masalah dan Bukti Tahap Empathize
-* **Konteks dan Pengguna:** Unit Kegiatan Mahasiswa (UKM) di lingkungan kampus mengelola berbagai peralatan operasional seperti kamera DSLR, proyektor, mikrofon nirkabel, speaker aktif, dan tripod. Pengguna utama sistem ini adalah pengurus divisi logistik/inventaris UKM.
-* **Masalah dan Cara Penanganan Saat Ini:** Pencatatan transaksi peminjaman masih dilakukan secara manual menggunakan buku log tulis dan teknologi terbatas yang kurang terintegrasi. Pengurus logistik kesulitan memantau barang bernilai tinggi yang sudah melewati batas pengembalian dan tidak memiliki mekanisme penyaringan cepat untuk menahan peminjam yang masih menunggak agar tidak meminjam barang lain.
-* **Bukti Tahap Empathize:** Berdasarkan observasi langsung dan wawancara singkat dengan salah satu pengurus divisi logistik UKM kampus, diperoleh temuan bahwa peminjaman alat sering menumpuk saat agenda kegiatan padat. Pengurus kesulitan memilah barang mana yang harus ditagih lebih dulu karena semua catatan tercampur hanya berdasarkan waktu pinjam.
+* **Konteks dan Pengguna:** UKM di kampus punya alat yang sering dipinjam, seperti kamera DSLR, proyektor, mikrofon nirkabel, speaker aktif, dan tripod. Pengguna utama sistem ini adalah pengurus divisi logistik/inventaris UKM.
+* **Masalah dan Cara Penanganan Saat Ini:** Pencatatan transaksi peminjaman masih dilakukan secara manual menggunakan buku log tulis dan teknologi terbatas yang kurang terintegrasi. Pengurus logistik kesulitan memantau barang bernilai tinggi yang sudah melewati batas pengembalian dan belum ada cara cepat untuk mengecek apakah peminjam masih menunggak.
+* **Bukti Tahap Empathize:** Dari wawancara dengan salah satu pengurus logistik, ternyata peminjaman sering menumpuk saat kegiatan padat. Pengurus kesulitan memilah barang mana yang harus ditagih lebih dulu karena semua catatan tercampur hanya berdasarkan waktu pinjam.
 
 ## 2. Solusi, Kriteria Risiko, dan Batasan Program
-Program berbasis terminal dalam bahasa C ini membantu pengurus logistik mengelola transaksi peminjaman aktif dengan aturan evaluasi berikut:
+Program berbasis terminal dalam bahasa C ini membantu pengurus logistik mengelola transaksi peminjaman aktif dengan aturan seperti ini:
 * **Klasifikasi Status Risiko:**
   * `KRITIS`: Keterlambatan lebih dari 3 hari (`telat > 3`), atau terlambat minimal 1 hari (`telat > 0`) dengan nilai aset barang minimal **Rp5.000.000** (`nilaiAset >= 5000000`).
   * `WASPADA`: Keterlambatan 1 sampai 3 hari (`1 <= telat <= 3`) dengan nilai aset di bawah **Rp5.000.000**.
@@ -35,8 +35,10 @@ Program dibagi menjadi **9 fungsi** di luar `main`:
 9. `cariDataPeminjaman()`: Mencari transaksi tertentu berdasarkan nama peminjam atau nama barang.
 
 ## 4. Alasan Pemilihan Algoritma Sorting dan Searching
-* **Selection Sort (`urutkanPrioritasPenagihan`):** Dipilih karena ukuran data maksimal hanya 20 elemen (`MAX_DATA = 20`), sehingga kompleksitas waktu $O(n^2)$ tetap sangat cepat dieksekusi di terminal dan meminimalkan jumlah operasi pertukaran (*swap*) struktur data `struct Peminjaman`. Pengurutan dilakukan secara menurun (*descending*) dengan dua kriteria: hari telat terbanyak sebagai prioritas utama, diikuti nilai aset tertinggi jika jumlah hari telatnya sama.
-* **Linear Search (`cariDataPeminjaman`):** Dipilih karena pengguna dapat mencari data berdasarkan dua atribut yang berbeda (`namaPeminjam` atau `namaBarang`) tanpa harus mengurutkan ulang data terlebih dahulu berdasarkan salah satu kunci pencarian.
+* **Selection Sort (`urutkanPrioritasPenagihan`):** Datanya maksimal 20 (`MAX_DATA = 20`), jadi Selection Sort (O(n²)) masih cukup cepat, dan jumlah tukar datanya juga sedikit. Data diurutkan dari hari telat terbanyak, kalau sama maka nilai aset tertinggi didahulukan.
+* **Linear Search (`cariDataPeminjaman`):** Saya pakai Linear Search karena bisa mencari nama peminjam atau nama barang tanpa perlu mengurutkan data dulu.
+* **Langkah pengurutan:** Program mencari data yang paling parah dari sisa *array*-nya, menukarnya ke posisi depan, lalu mengulang sampai semua terurut.
+* **Langkah pencarian:** Program mengecek data satu per satu dari awal, lalu menampilkan yang nama peminjam atau barangnya sama dengan kata kunci.
 
 ## 5. Keterbatasan dan Rencana Pengembangan
 Keterbatasan utama program ini adalah data akan terhapus setelah program ditutup karena belum menggunakan penyimpanan berkas permanen (`FILE *`), serta pencocokan pencarian masih bersifat persis (*case-sensitive*). Pada pengembangan berikutnya, program dapat ditingkatkan dengan fitur simpan/muat berkas teks (`.txt`/`.csv`) dan pencatatan status pengembalian barang.
