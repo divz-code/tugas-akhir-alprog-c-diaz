@@ -2,15 +2,15 @@
 
 ## 1. Konteks dan Calon Pengguna
 * **Konteks:** Pengelolaan peminjaman barang operasional di salah satu Unit Kegiatan Mahasiswa (UKM) kampus (kamera DSLR, proyektor, speaker aktif, mikrofon nirkabel, dan tripod).
-* **Calon Pengguna:** Pengurus divisi logistik/inventaris UKM yang bertugas mencatat transaksi peminjaman dan memantau pengembalian alat.
+* **Calon Pengguna:** Pengurus divisi logistik UKM yang bertugas mencatat transaksi peminjaman dan memantau pengembalian alat.
 
 ## 2. Masalah dan Cara Penanganan Saat Ini
-Selama ini pencatatan peminjaman masih dilakukan secara manual di buku log tulis secara kronologis. Saat agenda kegiatan padat, pengurus mengalami dua kendala utama:
-1. Kesulitan memantau alat bernilai tinggi yang sudah melewati batas waktu kembali karena seluruh catatan tercampur tanpa tanda tingkat urgensi.
-2. Kecolongan memberikan izin pinjam baru kepada anggota yang masih menunggak pengembalian alat lain atau sudah memegang terlalu banyak barang.
+Peminjaman masih dicatat manual di buku log atau sistem yang kurang terintegrasi, seperti excel. Kalau kegiatan lagi padat, ada dua masalah:
+1. Alat mahal yang telat susah dipantau karena catatannya tercampur semua.
+2. Anggota yang masih menunggak atau sudah pegang banyak barang kadang tetap diizinkan pinjam.
 
 ## 3. Bukti Tahap Empathize
-Berdasarkan pengamatan langsung dan wawancara singkat dengan salah satu pengurus logistik UKM kampus, penagihan barang terlambat sering terlewat karena pengurus harus memeriksa tanggal kembali satu per satu di buku log. Pengurus membutuhkan alat bantu sederhana untuk menyaring peminjam bermasalah secara otomatis dan mengurutkan barang yang paling mendesak untuk segera ditagih.
+Saya mengamati langsung dan mewawancarai salah satu pengurus logistik. Penagihan sering terlewat karena tanggal kembali harus dicek satu per satu di buku log. Pengurus butuh alat sederhana yang bisa menandai peminjam bermasalah dan mengurutkan barang yang harus ditagih dulu.
 
 ## 4. Solusi, Manfaat, dan Rencana Teknis
 Program berbasis terminal dalam bahasa C ini membantu pengurus logistik melalui fitur berikut:
@@ -19,4 +19,4 @@ Program berbasis terminal dalam bahasa C ini membantu pengurus logistik melalui 
 * **Sorting & Searching:** Menggunakan *Selection Sort* menurun (hari telat terbanyak, lalu nilai aset tertinggi) untuk menyusun prioritas penagihan, serta *Linear Search* untuk mencari data berdasarkan nama peminjam atau nama barang.
 
 ## 5. Batasan Program
-Penyimpanan bersifat sementara di memori array (maksimal 20 data) tanpa database/berkas eksternal, antarmuka berjalan di terminal teks (input tanpa spasi, menggunakan `_`), serta belum mencakup pencatatan pengembalian barang maupun perhitungan denda uang.
+Data hanya tersimpan selama program berjalan (maksimal 20). Program dijalankan di terminal, input tidak boleh pakai spasi (ganti dengan `_`), dan belum ada fitur pengembalian barang maupun denda.

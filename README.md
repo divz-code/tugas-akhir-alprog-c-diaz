@@ -7,7 +7,7 @@
 ---
 
 ## 1. Ringkasan Proyek
-* **Masalah:** Di UKM, peminjaman kamera, proyektor, dan alat audio masih dicatat di buku log atau aplikasi yang kurang terintegrasi. Pengurus susah memantau alat mahal yang telat dikembalikan. Dan, kadang anggota yang masih menunggak bisa pinjam lagi.
+* **Masalah:** Di UKM, peminjaman kamera, proyektor, dan alat audio masih dicatat di buku log atau aplikasi yang kurang terintegrasi, seperti excel. Pengurus susah memantau alat mahal yang telat dikembalikan. Dan, kadang anggota yang masih menunggak bisa pinjam lagi.
 * **Calon Pengguna:** Pengurus divisi logistik Unit Kegiatan Mahasiswa (UKM).
 * **Solusi:** Program berbasis terminal dalam bahasa C untuk mencatat transaksi peminjaman baru dengan status (`AMAN`, `WASPADA`, `KRITIS`) dan *blacklist* otomatis. Selain itu, merekap total aset yang telat, mengurutkan prioritas penagihan, dan mencari data peminjam atau barang.
 * **Batasan:** Data hanya tersimpan selama program di-*run*, menggunakan tampilan teks di terminal, serta belum menghitung denda uang.

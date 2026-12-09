@@ -8,12 +8,13 @@
 ### 1.2 Tambah Peminjaman dan Validasi Blacklist
 ![Flowchart Tambah Peminjaman](2.jpg)
 
-*Catatan penyesuaian pada diagram 2.jpg: Pada implementasi kode `src/main.c`, nama fungsi penentu status ditulis sebagai `tentukanStatusRisiko()`.*
+*Catatan: di kode, fungsi penentu status pada diagram ini bernama `tentukanStatusRisiko()`.*
+
 
 ### 1.3 Laporan Evaluasi Aset
 ![Flowchart Laporan Evaluasi Aset](3.jpg)
 
-*Catatan penyesuaian pada diagram 3.jpg: Pada implementasi kode `src/main.c`, variabel dan label akumulasi aset barang telat dinamai `totalNilaiTelat` ("Total Nilai Aset Telat") agar selaras dengan kondisi `lamaPinjam > batasHari`.*
+*Catatan: di kode, total aset yang telat disimpan di variabel `totalNilaiTelat`.*
 
 ### 1.4 Pengurutan Prioritas Penagihan (Selection Sort)
 ![Flowchart Selection Sort](4.jpg)
@@ -30,14 +31,14 @@ Program menggunakan `struct Peminjaman` yang disimpan dalam array statis berkapa
 
 | Nama Atribut | Tipe Data | Ukuran / Keterangan |
 | :--- | :--- | :--- |
-| `namaPeminjam` | `char[]` | Panjang maksimal 50 karakter (tanpa spasi). |
-| `namaBarang` | `char[]` | Panjang maksimal 50 karakter (spasi diganti `_`). |
-| `kategori` | `char[]` | Panjang maksimal 30 karakter (`Elektronik`, `Multimedia`, `Audio`, `Aksesoris`). |
+| `namaPeminjam` | `char[]` | Panjang maksimal 49 karakter (tanpa spasi). |
+| `namaBarang` | `char[]` | Panjang maksimal 49 karakter (spasi diganti `_`). |
+| `kategori` | `char[]` | Panjang maksimal 29 karakter (`Elektronik`, `Multimedia`, `Audio`, `Aksesoris`). |
 | `nilaiAset` | `double` | Estimasi harga/nilai barang dalam Rupiah (`> 0`). |
 | `lamaPinjam` | `int` | Durasi peminjaman berjalan dalam hari (`>= 0`). |
 | `batasHari` | `int` | Batas waktu maksimal peminjaman dalam hari (`> 0`). |
 | `telat` | `int` | Selisih keterlambatan dalam hari (`0` jika belum melewati batas). |
-| `statusRisiko` | `char[]` | Panjang maksimal 20 karakter (`AMAN`, `WASPADA`, atau `KRITIS`). |
+| `statusRisiko` | `char[]` | Panjang maksimal 19 karakter (`AMAN`, `WASPADA`, atau `KRITIS`). |
 
 ---
 
@@ -55,7 +56,21 @@ Program menggunakan `struct Peminjaman` yang disimpan dalam array statis berkapa
 
 ---
 
-## 4. Kendala Perancangan dan Upaya Perbaikan
+## 4. Gambaran Kode (Non-Final)
+```c
+struct Peminjaman {
+    char namaPeminjam[50], namaBarang[50], kategori[30];
+    double nilaiAset;
+    int lamaPinjam, batasHari, telat;
+    char statusRisiko[20];
+};
 
-* **Kendala:** Saat input angka pada menu utama atau formulir tambah peminjaman tidak sengaja diisi karakter huruf oleh pengguna, fungsi `scanf` gagal membaca angka dan meninggalkan karakter tersebut di *input buffer*, sehingga menyebabkan perulangan tak terbatas (*infinite loop*). Selain itu, pembacaan string dengan `%s` polos berisiko melebihi batas kapasitas array karakter.
-* **Upaya Perbaikan:** Menambahkan pengecekan nilai kembalian `scanf(...) != 1` disertai pembersihan *buffer* menggunakan `while (getchar() != '\n');` pada setiap input angka, serta menerapkan pembatas lebar bacaan (`%49s` dan `%29s`) pada seluruh input string.
+int hitungHariTelat(int lamaPinjam, int batasHari);
+void tambahPeminjaman(struct Peminjaman daftarPinjam[], int *jumlahData);
+void urutkanPrioritasPenagihan(struct Peminjaman daftarPinjam[], int jumlahData);
+```
+
+## 5. Kendala Perancangan dan Upaya Perbaikan
+
+* **Kendala:** Jika input angka diisi huruf, program jadi *infinite loop* karena huruf tadi masih tertinggal di *input buffer*. Input string pakai `%s` polos juga bisa melebihi ukuran array.
+* **Upaya Perbaikan:** Saya cek hasil `scanf(...) != 1`, bersihkan *buffer* dengan `while (getchar() != '\n');`, dan batasi input string dengan `%49s` dan `%29s`.

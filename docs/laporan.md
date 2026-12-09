@@ -8,7 +8,7 @@
 
 ## 1. Analisis Masalah dan Bukti Tahap Empathize
 * **Konteks dan Pengguna:** UKM di kampus punya alat yang sering dipinjam, seperti kamera DSLR, proyektor, mikrofon nirkabel, speaker aktif, dan tripod. Pengguna utama sistem ini adalah pengurus divisi logistik/inventaris UKM.
-* **Masalah dan Cara Penanganan Saat Ini:** Pencatatan transaksi peminjaman masih dilakukan secara manual menggunakan buku log tulis dan teknologi terbatas yang kurang terintegrasi. Pengurus logistik kesulitan memantau barang bernilai tinggi yang sudah melewati batas pengembalian dan belum ada cara cepat untuk mengecek apakah peminjam masih menunggak.
+* **Masalah dan Cara Penanganan Saat Ini:** Pencatatan transaksi peminjaman masih dilakukan secara manual menggunakan buku log tulis dan teknologi terbatas yang kurang terintegrasi, seperti excel. Pengurus logistik kesulitan memantau barang bernilai tinggi yang sudah melewati batas pengembalian dan belum ada cara cepat untuk mengecek apakah peminjam masih menunggak.
 * **Bukti Tahap Empathize:** Dari wawancara dengan salah satu pengurus logistik, ternyata peminjaman sering menumpuk saat kegiatan padat. Pengurus kesulitan memilah barang mana yang harus ditagih lebih dulu karena semua catatan tercampur hanya berdasarkan waktu pinjam.
 
 ## 2. Solusi, Kriteria Risiko, dan Batasan Program
